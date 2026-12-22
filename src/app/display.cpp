@@ -13,8 +13,9 @@
 #include <cstdlib>
 
 #include "app/game_settings.h"
+#include "audio/audio.h"
 #include "core/log.h"
-#include "dsound/dsound.h"
+#include "kernel/kernel.h"
 
 namespace app {
 
@@ -100,9 +101,11 @@ float OutputAspect() {
 void WaitWhileUnfocused() {
     if (!ShouldPause()) return;
     LOGR("focus lost: paused");
-    dsound::SetPaused(true);
+    audio::SetPaused(true);
+    kernel::HoldGuestTime(true);
     while (ShouldPause()) Sleep(kPollMs);
-    dsound::SetPaused(false);
+    kernel::HoldGuestTime(false);
+    audio::SetPaused(false);
     LOGR("focus back: resumed");
 }
 
